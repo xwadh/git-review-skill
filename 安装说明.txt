@@ -1,0 +1,29 @@
+review skill 安装说明
+
+1. 找到本目录下的 `review` 文件夹。
+
+2. 将整个 `review` 文件夹复制到目标电脑的 Codex skills 目录。
+Windows 常见目录：
+`C:\Users\用户名\.codex\skills\`
+
+如果目标目录不存在，可以手动创建。
+
+3. 复制完成后，最终目录结构应类似：
+`C:\Users\用户名\.codex\skills\review\SKILL.md`
+`C:\Users\用户名\.codex\skills\review\agents\openai.yaml`
+`C:\Users\用户名\.codex\skills\review\references\nodejs-review-checklist.md`
+
+4. 打开 Codex 后即可直接使用。
+
+推荐调用方式：
+`使用 $review 审查我当前准备提交的 Node.js 改动，按中文固定模板输出。`
+
+如果无法触发，请检查：
+- `review` 文件夹是否放在 `.codex\skills` 目录下
+- `SKILL.md` 是否存在
+- skill 名是否仍为 `review`
+
+本 skill 适用场景：
+- Node.js 项目提交前代码审查
+- 检查逻辑、语法、异步、性能、安全、测试、注释
+- 输出中文固定模板，并给出是否建议提交的结论

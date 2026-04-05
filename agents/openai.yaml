@@ -1,0 +1,4 @@
+interface:
+  display_name: "提交审查"
+  short_description: "提交前审查本地 Node.js 代码改动。"
+  default_prompt: "使用 $review 审查我当前准备提交的 Node.js 改动。"
