@@ -1,6 +1,6 @@
 ---
 name: review
-description: 在 Node.js 项目中，对提交前的本地代码改动进行审查。适用于需要检查暂存区或工作区中的 JavaScript/TypeScript 变更时，重点关注逻辑错误、语法错误、异步与异常处理问题、性能风险、安全隐患、缺失测试、注释不足、package.json 或 lockfile 变更风险，以及整体是否适合提交。
+description: 在 Node.js 项目中，对提交前的本地代码改动进行审查。适用于需要检查 git 或 svn 工作副本中的 JavaScript/TypeScript 变更时，重点关注逻辑错误、语法错误、异步与异常处理问题、性能风险、安全隐患、缺失测试、注释不足、package.json 或 lockfile 变更风险，以及整体是否适合提交。
 ---
 
 # Review
@@ -18,12 +18,17 @@ description: 在 Node.js 项目中，对提交前的本地代码改动进行审�
 
 ## 审查流程
 
-1. 先查看本地改动范围。
-   执行 `git status --short` 和 `git diff --stat`。
-   如果存在暂存改动，也要查看 `git diff --cached --stat`，因为那部分才是即将提交的内容。
+1. 先识别仓库类型，再查看本地改动范围。
+   使用固定探测顺序，避免不同实现产生歧义：
+   - 先执行 `git rev-parse --is-inside-work-tree`。如果命令成功且结果为 `true`，按 `git` 工作副本处理。
+   - 如果上一步失败，再执行 `svn info`。如果命令成功，按 `svn` 工作副本处理。
+   - 如果两步都失败，明确说明当前目录不受支持，无法基于本地 diff 做提交前审查。
+   - `git`：执行 `git status --short` 和 `git diff --stat`。如果存在暂存改动，也要查看 `git diff --cached --stat`，因为那部分才是即将提交的内容。
+   - `svn`：执行 `svn status` 和 `svn diff --summarize`，确认当前工作副本相对 BASE 的改动范围。
 
 2. 直接审查 diff，而不是只看文件名。
-   如果有暂存改动，优先看 `git diff --cached`；否则看 `git diff`。
+   - `git`：如果有暂存改动，优先看 `git diff --cached`；否则看 `git diff`。
+   - `svn`：直接看 `svn diff`。
    当 diff 片段无法完整说明上下文时，继续读取对应文件的完整内容。
 
 3. 判断改动类型。
@@ -39,6 +44,14 @@ description: 在 Node.js 项目中，对提交前的本地代码改动进行审�
    明确说明这次改动是否适合提交。
    如果不适合提交，先列出阻塞问题。
    如果可以提交，也要说明剩余风险、未验证项或前提假设。
+
+## 版本库兼容说明
+
+- `git` 模式下，可以区分暂存区与工作区；如果存在暂存改动，默认优先审查暂存区，因为那部分通常更接近即将提交的内容。
+- `svn` 模式下，不存在与 `git add` 完全等价的暂存区语义；`svn diff` 默认反映的是当前工作副本相对 BASE 的改动。
+- 因此在 `svn` 模式下，结论应理解为“当前工作副本改动是否适合提交”，而不是“暂存区是否适合提交”。
+- 除非团队已经明确采用 `svn changelist` 并要求支持，否则不要假设可以像 `git` 一样精确筛选“本次准备提交的子集改动”。
+- 如果用户明确要求按 `svn changelist` 审查，使用 `svn status --cl <name>` 和 `svn diff --changelist <name>` 作为改动来源。
 
 ## 审查重点
 
@@ -167,5 +180,5 @@ description: 在 Node.js 项目中，对提交前的本地代码改动进行审�
 
 可以用下面这些方式调用本技能：
 - `使用 $review 审查我本地准备提交的 Node.js 改动。`
-- `使用 $review 检查我暂存区的改动，并告诉我有没有阻塞提交的问题。`
+- `使用 $review 检查我当前 git 暂存区或 svn 工作副本中的改动，并告诉我有没有阻塞提交的问题。`
 - `使用 $review 审查这次 package.json 和服务端 diff，重点关注 bug、性能和安全风险。`
